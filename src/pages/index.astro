@@ -1,11 +1,870 @@
 ---
-import Welcome from '../components/Welcome.astro';
 import Layout from '../layouts/Layout.astro';
+import PixelWave from '../components/PixelWave.astro';
+import {
+	site,
+	nav,
+	profile,
+	facts,
+	education,
+	experience,
+	interests,
+	tech,
+	soft,
+	services,
+	projectCategories,
+	projects,
+	contacts,
+} from '../data/site';
+import {
+	Gamepad2,
+	Palette,
+	Code,
+	Mail,
+	ArrowUpRight,
+	ArrowDown,
+	Layers,
+	Send,
+	Menu,
+	X,
+	ExternalLink,
+} from '@lucide/astro';
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+const serviceIcons = {
+	gamepad: Gamepad2,
+	palette: Palette,
+	code: Code,
+};
+
+const contactIcons = {
+	mail: Mail,
+	github: Code,
+	itch: Gamepad2,
+	instagram: Palette,
+	linkedin: ArrowUpRight,
+};
 ---
 
 <Layout>
-	<Welcome />
+	<!-- Sticky Pixel Header -->
+	<header id="site-header" class="theme-surface sticky top-0 z-40 border-b-4 border-edge bg-paper transition-shadow duration-200">
+		<div id="scroll-progress" class="h-1 w-full bg-moss" aria-hidden="true"></div>
+		<div class="mx-auto flex min-h-16 w-full max-w-6xl items-center justify-between gap-4 px-5 sm:px-6">
+			<a
+				href="#top"
+				class="inline-flex min-h-11 items-center font-display text-2xl font-bold tracking-tight text-ink no-underline transition-colors hover:text-moss"
+			>
+				{profile.shortName}<span class="text-moss" aria-hidden="true">.</span>
+			</a>
+
+			<nav class="hidden items-center gap-5 lg:flex" aria-label="Navigasi utama">
+				{
+					nav.map((item) => (
+						<a
+							data-nav-link
+							class="inline-flex min-h-11 items-center border-b-[3px] border-transparent px-1 font-label text-[11px] tracking-wide no-underline transition-colors hover:border-moss hover:text-moss"
+							href={item.href}
+						>
+							{item.label}
+						</a>
+					))
+				}
+			</nav>
+
+			<div class="flex items-center gap-2.5">
+				<button
+					id="theme-toggle"
+					type="button"
+					aria-pressed="false"
+					class="pixel-btn group inline-flex min-h-11 items-center gap-2 border-[3px] border-edge bg-card py-1 pr-3 pl-1.5 font-label text-[10px] text-ink shadow-pixel-sm"
+				>
+					<img
+						class="frog h-7 w-7 origin-bottom [image-rendering:pixelated] motion-safe:animate-frog-idle group-hover:animate-frog group-focus-visible:animate-frog"
+						src="/assets/frog.png"
+						width="28"
+						height="28"
+						alt=""
+						aria-hidden="true"
+					/>
+					<span id="theme-mode-text" class="hidden sm:inline">LIGHT</span>
+				</button>
+
+				<a
+					href="#kontak"
+					class="pixel-btn hidden min-h-11 items-center gap-1.5 border-[3px] border-edge bg-moss px-4 py-1.5 font-label text-[10px] tracking-wider text-moss-ink no-underline shadow-pixel-sm sm:inline-flex"
+				>
+					HUBUNGI SAYA
+				</a>
+
+				<button
+					id="mobile-menu-btn"
+					type="button"
+					aria-expanded="false"
+					aria-controls="mobile-menu"
+					aria-label="Buka menu navigasi"
+					class="pixel-btn inline-flex min-h-11 items-center justify-center gap-1.5 border-[3px] border-edge bg-card px-3 font-label text-[10px] text-ink shadow-pixel-sm lg:hidden"
+				>
+					<Menu size={16} class="menu-open-icon" aria-hidden="true" />
+					<X size={16} class="menu-close-icon hidden" aria-hidden="true" />
+					<span class="menu-btn-label">MENU</span>
+				</button>
+			</div>
+		</div>
+
+		<!-- Mobile Navigation Drawer -->
+		<nav
+			id="mobile-menu"
+			class="hidden border-t-4 border-edge bg-paper-2 px-5 py-4 lg:hidden"
+			aria-label="Navigasi seluler"
+		>
+			<ul class="m-0 flex list-none flex-col gap-1.5 p-0">
+				{
+					nav.map((item) => (
+						<li>
+							<a
+								class="mobile-nav-link flex min-h-11 items-center border-2 border-transparent px-3 py-2 font-label text-xs no-underline hover:border-edge hover:bg-card"
+								href={item.href}
+							>
+								{item.label}
+							</a>
+						</li>
+					))
+				}
+			</ul>
+		</nav>
+	</header>
+
+	<main id="main">
+		<!-- 1. HERO SECTION -->
+		<section id="top" class="relative overflow-hidden pt-10 pb-6 sm:pt-14 sm:pb-10">
+			<!-- Decorative right pixel backdrop -->
+			<div
+				aria-hidden="true"
+				class="pointer-events-none absolute top-0 right-0 -z-10 hidden h-[88%] w-[44%] border-b-4 border-l-4 border-edge bg-sage/45 md:block"
+			></div>
+
+			<div class="mx-auto grid w-full max-w-6xl items-center gap-10 px-5 sm:px-6 md:grid-cols-[1.08fr_0.92fr]">
+				<div class="order-2 md:order-1">
+					<p data-hero-item class="mb-2 font-label text-[11px] tracking-wider text-moss">
+						{profile.name} · {profile.role}
+					</p>
+
+					<h1 data-hero-item class="mb-4 text-[clamp(44px,7.5vw,78px)] leading-[0.94] tracking-tight">
+						{profile.headlinePrefix}<br />
+						<span class="text-moss">{profile.headlineAccent}</span>
+					</h1>
+
+					<p data-hero-item class="max-w-[48ch] text-base text-ink-soft sm:text-lg">
+						{profile.summary}
+					</p>
+
+					<div data-hero-item class="mt-7 flex flex-wrap gap-3.5">
+						<a
+							href="#project"
+							class="pixel-btn inline-flex min-h-12 items-center justify-center gap-2 border-4 border-edge bg-moss px-6 py-2.5 font-display text-lg text-moss-ink no-underline shadow-pixel"
+						>
+							Lihat Portfolio
+						</a>
+						<a
+							href={`mailto:${profile.email}`}
+							class="pixel-btn inline-flex min-h-12 items-center justify-center gap-2 border-4 border-edge bg-card px-5 py-2.5 font-display text-lg text-ink no-underline shadow-pixel"
+						>
+							<Mail size={18} aria-hidden="true" />
+							Kirim Email
+						</a>
+					</div>
+
+					<div data-hero-item class="mt-10 flex items-center justify-between gap-4">
+						<a
+							href="#tentang"
+							class="group inline-flex min-h-11 items-center gap-2.5 font-label text-[10px] tracking-widest text-ink-soft no-underline hover:text-moss"
+						>
+							<span class="grid h-8 w-8 place-items-center border-2 border-edge bg-card shadow-pixel-sm transition-transform group-hover:translate-y-0.5">
+								<ArrowDown size={14} aria-hidden="true" />
+							</span>
+							<span>SCROLL UNTUK JELAJAHI</span>
+						</a>
+					</div>
+				</div>
+
+				<div data-hero-item class="relative order-1 mx-auto w-full max-w-sm md:order-2 md:max-w-md">
+					<div
+						data-hero-frame-bg
+						aria-hidden="true"
+						class="absolute -right-3 -bottom-3 h-full w-full border-4 border-edge bg-moss/35"
+					></div>
+					<figure
+						data-hero-portrait
+						class="pixel-card relative border-4 border-edge bg-card p-2.5 shadow-pixel-lg"
+					>
+						<div class="overflow-hidden border-4 border-edge bg-paper-2">
+							<img
+								class="aspect-4/5 w-full object-cover object-[50%_26%] transition-transform duration-500 hover:scale-[1.03]"
+								src={profile.photo}
+								width="864"
+								height="1152"
+								alt={profile.photoAlt}
+								fetchpriority="high"
+							/>
+						</div>
+						<figcaption class="mt-2.5 flex items-center justify-between gap-2 px-1 font-label text-[10px] tracking-widest text-ink-soft">
+							<span>{profile.name}</span>
+							<span class="border-2 border-edge bg-paper px-2 py-0.5 text-moss">SMK XI PPLG</span>
+						</figcaption>
+					</figure>
+					<!-- 3 Pixel Assets around Kharin's portrait -->
+					<img
+						data-hero-asset
+						data-depth="1.2"
+						data-scroll-y="-34"
+						data-scroll-x="-12"
+						class="pointer-events-none absolute -top-5 -left-3 h-14 w-14 [image-rendering:pixelated] drop-shadow-[3px_3px_0_var(--drop)] sm:-top-7 sm:-left-6 sm:h-16 sm:w-16"
+						src="/assets/bee.png"
+						width="64"
+						height="64"
+						alt=""
+						aria-hidden="true"
+					/>
+					<img
+						data-hero-asset
+						data-depth="1.6"
+						data-scroll-y="-46"
+						data-scroll-x="14"
+						class="pointer-events-none absolute -top-5 -right-3 h-14 w-14 [image-rendering:pixelated] drop-shadow-[3px_3px_0_var(--drop)] sm:-top-6 sm:-right-5 sm:h-16 sm:w-16"
+						src="/assets/bird.png"
+						width="64"
+						height="64"
+						alt=""
+						aria-hidden="true"
+					/>
+					<img
+						data-hero-asset
+						data-depth="0.9"
+						data-scroll-y="26"
+						data-scroll-x="-10"
+						class="pointer-events-none absolute -bottom-4 -left-3 h-14 w-14 [image-rendering:pixelated] drop-shadow-[3px_3px_0_var(--drop)] sm:-bottom-5 sm:-left-6 sm:h-16 sm:w-16"
+						src="/assets/blueslime.png"
+						width="64"
+						height="64"
+						alt=""
+						aria-hidden="true"
+					/>
+				</div>
+			</div>
+		</section>
+
+		<PixelWave fill="var(--paper-2)" />
+
+		<!-- 2. ABOUT ME SECTION -->
+		<section id="tentang" class="theme-surface bg-paper-2 py-14 sm:py-20">
+			<div class="mx-auto w-full max-w-6xl px-5 sm:px-6">
+				<div class="grid items-center gap-14 md:grid-cols-[0.9fr_1.1fr]">
+					<!-- Portrait with 3 real fact badges -->
+					<div data-gsap-up class="relative mx-auto w-full max-w-76 sm:max-w-80">
+						<div aria-hidden="true" class="absolute -inset-3 border-4 border-dashed border-edge bg-sage/30"></div>
+						<div class="relative border-4 border-edge bg-card p-2 shadow-pixel-lg">
+							<img
+								class="aspect-square w-full border-4 border-edge object-cover object-[50%_22%]"
+								src={profile.photo}
+								width="864"
+								height="1152"
+								alt={profile.photoAlt}
+								loading="lazy"
+							/>
+						</div>
+
+						<!-- Fact Badge 1 (Top Right) -->
+						<div
+							data-parallax="-14"
+							class="absolute -top-4 -right-4 border-[3px] border-edge bg-card px-3 py-2 shadow-pixel-sm sm:-right-7"
+						>
+							<p class="font-display text-lg leading-none font-bold text-moss">{facts[0].value}</p>
+							<p class="mt-0.5 font-label text-[9px] tracking-wider text-ink-soft">{facts[0].label}</p>
+						</div>
+
+						<!-- Fact Badge 2 (Mid Left) -->
+						<div
+							data-parallax="12"
+							class="absolute top-1/2 -left-5 -translate-y-1/2 border-[3px] border-edge bg-card px-3 py-2 shadow-pixel-sm sm:-left-8"
+						>
+							<p class="font-display text-lg leading-none font-bold text-moss">{facts[1].value}</p>
+							<p class="mt-0.5 font-label text-[9px] tracking-wider text-ink-soft">{facts[1].label}</p>
+						</div>
+
+						<!-- Fact Badge 3 (Bottom Right) -->
+						<div
+							data-parallax="-18"
+							class="absolute -right-3 -bottom-4 border-[3px] border-edge bg-moss px-3 py-2 text-moss-ink shadow-pixel-sm sm:-right-6"
+						>
+							<p class="font-display text-lg leading-none font-bold">{facts[2].value}</p>
+							<p class="mt-0.5 font-label text-[9px] tracking-wider">{facts[2].label}</p>
+						</div>
+					</div>
+
+					<div data-gsap-up>
+						<p class="mb-2 font-label text-[11px] tracking-[0.14em] text-moss">KENALKAN SAYA</p>
+						<h2 class="mb-5 text-[clamp(30px,4.2vw,44px)]">Tentang Saya</h2>
+						<p class="mb-4 max-w-[60ch] text-ink-soft">
+							{education.note}
+						</p>
+						<p class="mb-6 max-w-[60ch] text-ink-soft">
+							{experience[0]}
+						</p>
+
+						<div class="mb-6 border-l-4 border-moss bg-card/85 px-4 py-3">
+							<p class="font-label text-[10px] tracking-widest text-ink-soft">KONTAK CEPAT</p>
+							<a
+								href={`mailto:${profile.email}`}
+								class="mt-1 inline-flex min-h-11 items-center font-display text-lg text-ink no-underline hover:text-moss"
+							>
+								{profile.email}
+							</a>
+						</div>
+
+						<div class="flex flex-wrap gap-3.5">
+							<a
+								href="#kontak"
+								class="pixel-btn inline-flex min-h-11 items-center gap-2 border-4 border-edge bg-moss px-5 py-2 font-display text-lg text-moss-ink no-underline shadow-pixel"
+							>
+								<Mail size={18} aria-hidden="true" />
+								Hubungi Saya
+							</a>
+							<a
+								href="https://github.com/safara258755-gif"
+								target="_blank"
+								rel="noreferrer noopener"
+								class="pixel-btn inline-flex min-h-11 items-center gap-2 border-4 border-edge bg-card px-5 py-2 font-display text-lg text-ink no-underline shadow-pixel"
+							>
+								Lihat GitHub
+								<ExternalLink size={16} aria-hidden="true" />
+							</a>
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<PixelWave fill="var(--paper-2)" flip={true} class="bg-paper" />
+
+		<!-- 3. SERVICES SECTION (Asymmetric 1 flagship + 2 supporting) -->
+		<section id="layanan" class="py-14 sm:py-20">
+			<div class="mx-auto w-full max-w-6xl px-5 sm:px-6">
+				<div data-gsap-up class="mx-auto mb-12 max-w-xl text-center">
+					<p class="mb-2 font-label text-[11px] tracking-[0.14em] text-moss">YANG SAYA KERJAKAN</p>
+					<h2 class="text-[clamp(32px,4.6vw,46px)]">Layanan</h2>
+				</div>
+
+				<ul data-gsap-stagger class="grid list-none gap-7 p-0 lg:grid-cols-[1.15fr_0.85fr]">
+					{
+						services.map((service) => {
+							const IconComponent = serviceIcons[service.icon];
+							return (
+								<li
+									data-gsap-item
+									class:list={[
+										'pixel-card flex flex-col border-4 border-edge p-7',
+										service.accent
+											? 'bg-moss text-moss-ink shadow-pixel-lg lg:row-span-2 lg:justify-between lg:p-9'
+											: 'bg-card text-ink shadow-pixel',
+									]}
+								>
+									<div>
+										<div class="mb-5 flex items-center justify-between">
+											<span
+												class:list={[
+													'grid h-12 w-12 place-items-center border-[3px] border-edge',
+													service.accent ? 'bg-paper text-ink' : 'bg-paper-2 text-moss',
+												]}
+											>
+												<IconComponent size={24} aria-hidden="true" />
+											</span>
+											<span
+												class:list={[
+													'font-label text-[10px] tracking-widest',
+													service.accent ? 'text-moss-ink' : 'text-moss',
+												]}
+											>
+												{service.tag}
+											</span>
+										</div>
+										<h3 class:list={['mb-2.5', service.accent ? 'text-3xl' : 'text-2xl']}>{service.title}</h3>
+										<p
+											class:list={[
+												'leading-relaxed',
+												service.accent ? 'max-w-[44ch] text-base text-moss-ink' : 'text-[15px] text-ink-soft',
+											]}
+										>
+											{service.body}
+										</p>
+									</div>
+									{service.accent && (
+										<p class="mt-8 border-t-2 border-dashed border-moss-ink/40 pt-4 font-label text-[10px] tracking-wider text-moss-ink">
+											FOKUS UTAMA · UNITY &amp; C#
+										</p>
+									)}
+								</li>
+							);
+						})
+					}
+				</ul>
+			</div>
+		</section>
+
+		<div class="dither" aria-hidden="true"></div>
+
+		<!-- 4. PORTFOLIO SECTION -->
+		<section id="project" class="py-14 sm:py-20">
+			<div class="mx-auto w-full max-w-6xl px-5 sm:px-6">
+				<div data-gsap-up class="mb-10 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+					<div>
+						<p class="mb-2 font-label text-[11px] tracking-[0.14em] text-moss">KARYA TERBARU</p>
+						<h2 class="text-[clamp(32px,4.6vw,46px)]">Portfolio</h2>
+					</div>
+
+					<div class="flex flex-wrap gap-2" role="tablist" aria-label="Filter kategori portfolio">
+						{
+							projectCategories.map((cat, idx) => (
+								<button
+									type="button"
+									role="tab"
+									aria-selected={idx === 0 ? 'true' : 'false'}
+									data-filter={cat.id}
+									class:list={[
+										'filter-tab min-h-11 border-[3px] border-edge px-4 py-2 font-label text-[10px] tracking-wider transition-all',
+										idx === 0
+											? 'bg-moss text-moss-ink shadow-pixel-sm'
+											: 'bg-card text-ink hover:bg-card-2',
+									]}
+								>
+									{cat.label}
+								</button>
+							))
+						}
+					</div>
+				</div>
+
+				<div id="portfolio-grid" data-gsap-stagger class="grid gap-7 md:grid-cols-2">
+					{
+						projects.map((project) => (
+							<article
+								data-gsap-item
+								data-category={project.category}
+								class:list={[
+									'project-card pixel-card group flex flex-col border-4 border-edge bg-card shadow-pixel',
+									project.featured && 'md:col-span-2 md:grid md:grid-cols-[0.85fr_1.15fr]',
+								]}
+							>
+								<div
+									class:list={[
+										'relative grid place-items-center overflow-hidden border-b-4 border-edge bg-paper-2',
+										project.featured ? 'h-52 md:h-full md:border-r-4 md:border-b-0' : 'h-44',
+									]}
+								>
+									<span class="absolute top-3 left-3 border-2 border-edge bg-card px-2 py-0.5 font-label text-[9px] tracking-wider text-moss">
+										{project.status}
+									</span>
+									<img
+										data-project-sprite
+										class="h-24 w-24 [image-rendering:pixelated] transition-transform duration-200 [transition-timing-function:steps(4,end)] group-hover:-translate-y-2 group-hover:scale-110"
+										src={project.sprite}
+										width="96"
+										height="96"
+										alt=""
+										aria-hidden="true"
+										loading="lazy"
+									/>
+								</div>
+
+								<div class="flex flex-1 flex-col p-6 sm:p-7">
+									<p class="mb-1.5 font-label text-[10px] tracking-widest text-moss">{project.kind}</p>
+									<h3 class="mb-3 text-2xl">{project.name}</h3>
+									<p class="mb-4 text-[15px] text-ink-soft">{project.summary}</p>
+									<p class="mt-auto border-t-2 border-dashed border-edge pt-3 text-xs text-ink-soft">
+										{project.note}
+									</p>
+									<ul class="mt-4 flex list-none flex-wrap gap-1.5 p-0">
+										{project.tags.map((tag) => (
+											<li class="border-2 border-edge bg-paper px-2 py-0.5 font-label text-[9px] text-ink">
+												{tag}
+											</li>
+										))}
+									</ul>
+								</div>
+							</article>
+						))
+					}
+				</div>
+
+				<p
+					id="portfolio-empty"
+					class="hidden border-4 border-edge bg-card p-6 text-center font-label text-xs tracking-wider text-ink-soft"
+					role="status"
+				>
+					Belum ada project pada kategori ini. Pilih tab Semua untuk melihat seluruh karya.
+				</p>
+			</div>
+		</section>
+
+		<!-- 5. SKILLS & INTERESTS SECTION -->
+		<section id="kemampuan" class="theme-surface border-y-4 border-edge bg-sage py-14 text-sage-ink sm:py-20">
+			<div class="mx-auto w-full max-w-6xl px-5 sm:px-6">
+				<div data-gsap-up class="mx-auto mb-10 max-w-xl text-center">
+					<p class="mb-2 font-label text-[11px] tracking-[0.14em]">KEMAMPUAN &amp; MINAT</p>
+					<h2 class="text-[clamp(30px,4.4vw,44px)]">Alat &amp; Fokus Belajar</h2>
+				</div>
+
+				<ul data-gsap-wave class="mb-12 flex list-none flex-wrap justify-center gap-2.5 p-0">
+					{
+						tech.map((item) => (
+							<li
+								data-gsap-wave-item
+								class="border-[3px] border-edge bg-card px-3.5 py-2 font-label text-[11px] tracking-wide text-ink shadow-pixel-sm"
+							>
+								{item}
+							</li>
+						))
+					}
+				</ul>
+
+				<div data-gsap-stagger class="grid gap-8 md:grid-cols-2">
+					<div data-gsap-item class="border-4 border-edge bg-card p-6 text-ink shadow-pixel sm:p-7">
+						<h3 class="mb-4 flex items-center gap-2.5 text-2xl">
+							<Gamepad2 size={24} class="text-moss" aria-hidden="true" />
+							Minat Utama
+						</h3>
+						<ul class="m-0 grid list-none gap-2.5 p-0 sm:grid-cols-2">
+							{
+								interests.map((item, idx) => (
+									<li class="flex items-baseline gap-2.5 border-b-2 border-dashed border-edge/50 pb-2 text-sm text-ink-soft">
+										<span class="font-label text-[10px] text-moss">{String(idx + 1).padStart(2, '0')}</span>
+										<span>{item}</span>
+									</li>
+								))
+							}
+						</ul>
+					</div>
+
+					<div data-gsap-item class="border-4 border-edge bg-card p-6 text-ink shadow-pixel sm:p-7">
+						<h3 class="mb-4 flex items-center gap-2.5 text-2xl">
+							<Layers size={24} class="text-moss" aria-hidden="true" />
+							Cara Kerja &amp; Pengalaman
+						</h3>
+						<ul class="m-0 list-none space-y-2.5 p-0 text-sm text-ink-soft">
+							{
+								soft.map((item) => (
+									<li class="flex items-center gap-2.5">
+										<span class="h-2 w-2 shrink-0 bg-moss" aria-hidden="true"></span>
+										<span>{item}</span>
+									</li>
+								))
+							}
+						</ul>
+						<p class="mt-4 border-t-2 border-dashed border-edge pt-3 text-xs text-ink-soft">
+							{experience[1]}
+						</p>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<!-- 6. CONTACT & FOOTER BAND -->
+		<section id="kontak" class="theme-surface bg-sage-deep pt-14 pb-8 text-sage-deep-ink sm:pt-20">
+			<div class="mx-auto w-full max-w-6xl px-5 sm:px-6">
+				<div data-gsap-up class="mx-auto mb-12 max-w-xl text-center">
+					<p class="mb-2 font-label text-[11px] tracking-[0.14em]">HUBUNGI SAYA</p>
+					<h2 class="text-[clamp(32px,4.6vw,46px)]">Kontak</h2>
+				</div>
+
+				<div class="grid items-start gap-10 md:grid-cols-[1.05fr_0.95fr]">
+					<!-- Left: Direct Message Form -->
+					<form
+						id="contact-form"
+						novalidate
+						data-gsap-up
+						class="border-4 border-edge bg-card p-6 text-ink shadow-pixel-lg sm:p-7"
+					>
+						<h3 class="mb-5 text-2xl">Kirim Pesan Langsung</h3>
+						<div class="grid gap-4 sm:grid-cols-2">
+							<div>
+								<label for="c-name" class="mb-1.5 block font-label text-[10px] tracking-wider text-ink-soft">
+									NAMA KAMU
+								</label>
+								<input
+									id="c-name"
+									name="name"
+									type="text"
+									required
+									placeholder="Nama lengkap"
+									class="w-full border-[3px] border-edge bg-paper px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-soft/75"
+								/>
+							</div>
+							<div>
+								<label for="c-email" class="mb-1.5 block font-label text-[10px] tracking-wider text-ink-soft">
+									EMAIL KAMU
+								</label>
+								<input
+									id="c-email"
+									name="email"
+									type="email"
+									required
+									placeholder="nama@email.com"
+									class="w-full border-[3px] border-edge bg-paper px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-soft/75"
+								/>
+							</div>
+						</div>
+						<div class="mt-4">
+							<label for="c-subject" class="mb-1.5 block font-label text-[10px] tracking-wider text-ink-soft">
+								SUBJEK
+							</label>
+							<input
+								id="c-subject"
+								name="subject"
+								type="text"
+								required
+								placeholder="Diskusi project gim 2D / kolaborasi"
+								class="w-full border-[3px] border-edge bg-paper px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-soft/75"
+							/>
+						</div>
+						<div class="mt-4">
+							<label for="c-message" class="mb-1.5 block font-label text-[10px] tracking-wider text-ink-soft">
+								PESAN
+							</label>
+							<textarea
+								id="c-message"
+								name="message"
+								rows="4"
+								required
+								placeholder="Tulis pesanmu di sini..."
+								class="w-full border-[3px] border-edge bg-paper px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-soft/75"
+							></textarea>
+						</div>
+
+						<p
+							id="form-error"
+							class="mt-4 hidden border-2 border-edge bg-paper-2 px-3 py-2 font-label text-[10px] tracking-wider text-ink"
+							role="alert"
+						></p>
+
+						<div class="mt-5 flex flex-wrap items-center gap-4">
+							<button
+								type="submit"
+								class="pixel-btn inline-flex min-h-11 items-center gap-2 border-4 border-edge bg-moss px-5 py-2 font-display text-lg text-moss-ink shadow-pixel"
+							>
+								<Send size={17} aria-hidden="true" />
+								Kirim Pesan
+							</button>
+							<p id="form-feedback" class="hidden font-label text-[10px] tracking-wider text-moss" role="status"></p>
+						</div>
+					</form>
+
+					<!-- Right: Crisp Contact Info Card + Blue Slime Companion -->
+					<div data-gsap-up class="relative">
+						<ul data-gsap-stagger class="m-0 list-none border-4 border-edge bg-card p-0 text-ink shadow-pixel-lg">
+							{
+								contacts.map((contact) => {
+									const IconComponent = contactIcons[contact.icon];
+									return (
+										<li
+											data-gsap-item
+											class="flex flex-col justify-between gap-1 border-b-2 border-dashed border-edge px-5 py-3.5 text-[15px] last:border-b-0 sm:flex-row sm:items-center sm:gap-4"
+										>
+											<span class="flex items-center gap-2.5 font-label text-[10px] tracking-wide text-ink-soft">
+												<span class="grid h-8 w-8 place-items-center border-2 border-edge bg-paper-2 text-moss">
+													<IconComponent size={15} aria-hidden="true" />
+												</span>
+												{contact.label}
+											</span>
+											<a
+												class="wrap-anywhere flex min-h-12 items-center font-medium text-ink underline decoration-moss underline-offset-4 hover:text-moss sm:justify-end sm:text-right"
+												href={contact.href}
+												target={contact.external ? '_blank' : undefined}
+												rel={contact.external ? 'noreferrer noopener' : undefined}
+											>
+												{contact.handle}
+											</a>
+										</li>
+									);
+								})
+							}
+						</ul>
+
+						<img
+							data-gsap-slime
+							class="pointer-events-none mt-4 ml-auto h-20 w-20 [image-rendering:pixelated]"
+							src="/assets/blueslime.png"
+							width="80"
+							height="80"
+							alt=""
+							aria-hidden="true"
+							loading="lazy"
+						/>
+					</div>
+				</div>
+
+				<!-- Integrated Footer Bar -->
+				<footer class="mt-12 flex flex-wrap items-center justify-between gap-4 border-t-2 border-sage-deep-ink/35 pt-6 text-sm">
+					<p>{site.footer}</p>
+					<a
+						class="pixel-btn inline-flex min-h-11 items-center gap-1.5 border-2 border-edge bg-card px-4 py-1.5 font-label text-[10px] tracking-wide text-ink no-underline shadow-pixel-sm"
+						href="#top"
+					>
+						Kembali ke atas
+						<ArrowUpRight size={14} aria-hidden="true" />
+					</a>
+				</footer>
+			</div>
+		</section>
+	</main>
+
+	<script is:inline>
+		(function () {
+			// Mobile menu toggle (with Escape key & focus return)
+			var menuBtn = document.getElementById('mobile-menu-btn');
+			var mobileMenu = document.getElementById('mobile-menu');
+			if (menuBtn && mobileMenu) {
+				var openIcon = menuBtn.querySelector('.menu-open-icon');
+				var closeIcon = menuBtn.querySelector('.menu-close-icon');
+				var btnLabel = menuBtn.querySelector('.menu-btn-label');
+
+				function toggleMenu(forceClose, returnFocus) {
+					var isOpen = !mobileMenu.classList.contains('hidden');
+					var shouldOpen = forceClose ? false : !isOpen;
+					mobileMenu.classList.toggle('hidden', !shouldOpen);
+					menuBtn.setAttribute('aria-expanded', String(shouldOpen));
+					menuBtn.setAttribute('aria-label', shouldOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi');
+					if (btnLabel) btnLabel.textContent = shouldOpen ? 'TUTUP' : 'MENU';
+					if (openIcon && closeIcon) {
+						openIcon.classList.toggle('hidden', shouldOpen);
+						closeIcon.classList.toggle('hidden', !shouldOpen);
+					}
+					if (!shouldOpen && returnFocus) {
+						menuBtn.focus();
+					}
+				}
+
+				menuBtn.addEventListener('click', function () {
+					toggleMenu(false, false);
+				});
+
+				mobileMenu.querySelectorAll('.mobile-nav-link').forEach(function (link) {
+					link.addEventListener('click', function () {
+						toggleMenu(true, false);
+					});
+				});
+
+				document.addEventListener('keydown', function (e) {
+					if (e.key === 'Escape' && !mobileMenu.classList.contains('hidden')) {
+						toggleMenu(true, true);
+					}
+				});
+			}
+
+			// Portfolio category filter tabs (click + ArrowLeft/ArrowRight)
+			var tabs = Array.prototype.slice.call(document.querySelectorAll('.filter-tab'));
+			var cards = document.querySelectorAll('.project-card');
+			var emptyMsg = document.getElementById('portfolio-empty');
+
+			function activateTab(tab) {
+				var filter = tab.getAttribute('data-filter');
+
+				tabs.forEach(function (t) {
+					var active = t === tab;
+					t.setAttribute('aria-selected', String(active));
+					t.classList.toggle('bg-moss', active);
+					t.classList.toggle('text-moss-ink', active);
+					t.classList.toggle('shadow-pixel-sm', active);
+					t.classList.toggle('bg-card', !active);
+					t.classList.toggle('text-ink', !active);
+				});
+
+				var visibleCount = 0;
+				cards.forEach(function (card) {
+					var cat = card.getAttribute('data-category');
+					var show = filter === 'all' || cat === filter;
+					card.setAttribute('data-hidden', show ? 'false' : 'true');
+					if (show) {
+						visibleCount++;
+						card.classList.remove('is-filtering-in');
+						void card.offsetWidth;
+						card.classList.add('is-filtering-in');
+					}
+				});
+
+				if (emptyMsg) {
+					emptyMsg.classList.toggle('hidden', visibleCount > 0);
+				}
+			}
+
+			tabs.forEach(function (tab, idx) {
+				tab.addEventListener('click', function () {
+					activateTab(tab);
+				});
+				tab.addEventListener('keydown', function (e) {
+					if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+						e.preventDefault();
+						var dir = e.key === 'ArrowRight' ? 1 : -1;
+						var nextIdx = (idx + dir + tabs.length) % tabs.length;
+						tabs[nextIdx].focus();
+						activateTab(tabs[nextIdx]);
+					}
+				});
+			});
+
+			// Contact form -> inline validation + pre-filled mailto
+			var form = document.getElementById('contact-form');
+			var feedback = document.getElementById('form-feedback');
+			var formError = document.getElementById('form-error');
+			if (form) {
+				form.addEventListener('submit', function (e) {
+					e.preventDefault();
+					var nameEl = document.getElementById('c-name');
+					var emailEl = document.getElementById('c-email');
+					var subjectEl = document.getElementById('c-subject');
+					var messageEl = document.getElementById('c-message');
+
+					var name = nameEl.value.trim();
+					var email = emailEl.value.trim();
+					var subject = subjectEl.value.trim();
+					var message = messageEl.value.trim();
+
+					if (formError) formError.classList.add('hidden');
+					if (feedback) feedback.classList.add('hidden');
+
+					if (!name || !email || !subject || !message) {
+						if (formError) {
+							formError.textContent = 'PERIKSA KEMBALI: NAMA, EMAIL, SUBJEK, DAN PESAN WAJIB DIISI.';
+							formError.classList.remove('hidden');
+						}
+						if (!name) nameEl.focus();
+						else if (!email) emailEl.focus();
+						else if (!subject) subjectEl.focus();
+						else messageEl.focus();
+						return;
+					}
+
+					if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+						if (formError) {
+							formError.textContent = 'FORMAT EMAIL TIDAK VALID. CONTOH: NAMA@EMAIL.COM';
+							formError.classList.remove('hidden');
+						}
+						emailEl.focus();
+						return;
+					}
+
+					var body = 'Halo Kharindina,\n\n' + message + '\n\nDari: ' + name + ' (' + email + ')';
+					var mailto =
+						'mailto:kharinnyaw@gmail.com?subject=' +
+						encodeURIComponent(subject) +
+						'&body=' +
+						encodeURIComponent(body);
+
+					window.location.href = mailto;
+					if (feedback) {
+						feedback.textContent = 'MEMBUKA APLIKASI EMAIL...';
+						feedback.classList.remove('hidden');
+					}
+				});
+			}
+		})();
+	</script>
 </Layout>

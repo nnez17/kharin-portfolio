@@ -1,23 +1,377 @@
+---
+import { site } from '../data/site';
+
+interface Props {
+	title?: string;
+	description?: string;
+}
+
+const { title = site.title, description = site.description } = Astro.props;
+---
+
 <!doctype html>
-<html lang="en">
+<html lang="id" data-theme="light">
 	<head>
 		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="description" content={description} />
 		<meta name="generator" content={Astro.generator} />
-		<title>Astro Basics</title>
+		<title>{title}</title>
+		<link rel="icon" type="image/png" href="/assets/frog.png" />
+		<link rel="preload" as="image" href="/assets/frog-transition.svg" />
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Pixelify+Sans:wght@400;500;600;700&family=Silkscreen:wght@400;700&display=swap"
+			rel="stylesheet"
+		/>
+		<script is:inline>
+			(function () {
+				var theme = 'light';
+				try {
+					var saved = localStorage.getItem('theme');
+					if (saved === 'light' || saved === 'dark') {
+						theme = saved;
+					} else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+						theme = 'dark';
+					}
+				} catch (error) {
+					theme = 'light';
+				}
+				document.documentElement.dataset.theme = theme;
+			})();
+		</script>
 	</head>
 	<body>
+		<a
+			class="absolute left-4 top-[-80px] z-50 border-4 border-edge bg-moss px-4 py-3 font-label text-xs text-moss-ink no-underline focus-visible:top-4"
+			href="#main">Langsung ke isi</a
+		>
 		<slot />
+		<script is:inline>
+			(function () {
+				var root = document.documentElement;
+				var toggle = document.getElementById('theme-toggle');
+				var modeText = document.getElementById('theme-mode-text');
+
+				function syncLabel(theme) {
+					if (!toggle) return;
+					var isDark = theme === 'dark';
+					toggle.setAttribute('aria-pressed', String(isDark));
+					toggle.setAttribute('aria-label', isDark ? 'Aktifkan tema terang' : 'Aktifkan tema gelap');
+					toggle.title = isDark ? 'Mode Terang' : 'Mode Gelap';
+					if (modeText) {
+						modeText.textContent = isDark ? 'DARK' : 'LIGHT';
+					}
+				}
+
+				syncLabel(root.dataset.theme);
+
+				if (toggle) {
+					var isTransitioning = false;
+					toggle.addEventListener('click', function () {
+						if (isTransitioning) return;
+						var next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+
+						function apply() {
+							root.dataset.theme = next;
+							try {
+								localStorage.setItem('theme', next);
+							} catch (error) {
+								/* penyimpanan diblokir, tema tetap berlaku untuk sesi ini */
+							}
+							syncLabel(next);
+						}
+
+						var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+						if (!document.startViewTransition || reduce) {
+							apply();
+							return;
+						}
+
+						isTransitioning = true;
+						root.classList.add('is-theme-transitioning');
+						toggle.classList.add('is-leaping');
+
+						var transition = document.startViewTransition(apply);
+
+						transition.finished
+							.catch(function () {
+								/* transisi dibatalkan */
+							})
+							.finally(function () {
+								root.classList.remove('is-theme-transitioning');
+								toggle.classList.remove('is-leaping');
+								isTransitioning = false;
+							});
+					});
+				}
+			})();
+		</script>
+
+		<script>
+			import gsap from 'gsap';
+			import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+			gsap.registerPlugin(ScrollTrigger);
+
+			// Active navigation spy & header scroll state (always active, even under reduced motion)
+			const siteHeader = document.getElementById('site-header');
+			const navLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-nav-link]'));
+			const sections = Array.from(document.querySelectorAll<HTMLElement>('main section[id]'));
+
+			function setActiveNav(id: string) {
+				navLinks.forEach((link) => {
+					const isActive = link.getAttribute('href') === `#${id}`;
+					link.classList.toggle('border-moss', isActive);
+					link.classList.toggle('text-moss', isActive);
+					link.classList.toggle('font-bold', isActive);
+					link.classList.toggle('border-transparent', !isActive);
+					if (isActive) {
+						link.setAttribute('aria-current', 'location');
+					} else {
+						link.removeAttribute('aria-current');
+					}
+				});
+			}
+
+			if (sections.length > 0) {
+				setActiveNav(sections[0].id);
+				sections.forEach((section) => {
+					ScrollTrigger.create({
+						trigger: section,
+						start: 'top 42%',
+						end: 'bottom 42%',
+						onEnter: () => setActiveNav(section.id),
+						onEnterBack: () => setActiveNav(section.id),
+					});
+				});
+			}
+
+			if (siteHeader) {
+				ScrollTrigger.create({
+					start: 'top -24',
+					onEnter: () => siteHeader.classList.add('shadow-pixel-sm'),
+					onLeaveBack: () => siteHeader.classList.remove('shadow-pixel-sm'),
+				});
+			}
+
+			// Scroll progress bar (functional indicator, not decorative)
+			const progressBar = document.getElementById('scroll-progress');
+			if (progressBar) {
+				gsap.set(progressBar, { scaleX: 0, transformOrigin: 'left center' });
+				gsap.to(progressBar, {
+					scaleX: 1,
+					ease: 'none',
+					scrollTrigger: {
+						trigger: 'main',
+						start: 'top top',
+						end: 'bottom bottom',
+						scrub: 0.2,
+					},
+				});
+			}
+
+			// Motion choreography (skipped automatically when prefers-reduced-motion: reduce)
+			const mm = gsap.matchMedia();
+			mm.add('(prefers-reduced-motion: no-preference)', () => {
+				// 1. Hero entrance
+				const heroItems = gsap.utils.toArray<HTMLElement>('[data-hero-item]');
+				if (heroItems.length > 0) {
+					gsap.from(heroItems, {
+						y: 26,
+						opacity: 0,
+						duration: 0.7,
+						stagger: 0.08,
+						ease: 'power3.out',
+						clearProps: 'transform,opacity',
+					});
+				}
+
+				// 2. Hero 3 pixel assets around Kharin's portrait: pop-in + scroll parallax + pointer depth
+				const heroAssets = gsap.utils.toArray<HTMLElement>('[data-hero-asset]');
+				if (heroAssets.length > 0) {
+					gsap.from(heroAssets, {
+						scale: 0.55,
+						opacity: 0,
+						y: 18,
+						duration: 0.65,
+						stagger: 0.12,
+						delay: 0.25,
+						ease: 'back.out(1.8)',
+						clearProps: 'transform,opacity',
+					});
+
+					heroAssets.forEach((asset) => {
+						const scrollY = Number(asset.dataset.scrollY || '-24');
+						const scrollX = Number(asset.dataset.scrollX || '0');
+						gsap.to(asset, {
+							y: scrollY,
+							x: scrollX,
+							ease: 'none',
+							scrollTrigger: {
+								trigger: '#top',
+								start: 'top top',
+								end: 'bottom top',
+								scrub: 0.9,
+							},
+						});
+					});
+				}
+
+				// Subtle pointer-follow parallax on desktop fine pointers (stops on leave, no idle loop)
+				const heroSection = document.getElementById('top');
+				const heroPortrait = document.querySelector<HTMLElement>('[data-hero-portrait]');
+				const heroFrameBg = document.querySelector<HTMLElement>('[data-hero-frame-bg]');
+				if (heroSection && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+					const assetMovers = heroAssets.map((el) => ({
+						depth: Number(el.dataset.depth || '1'),
+						x: gsap.quickTo(el, 'xPercent', { duration: 0.45, ease: 'power2.out' }),
+						y: gsap.quickTo(el, 'yPercent', { duration: 0.45, ease: 'power2.out' }),
+					}));
+					const portraitX = heroPortrait ? gsap.quickTo(heroPortrait, 'x', { duration: 0.55, ease: 'power2.out' }) : null;
+					const portraitY = heroPortrait ? gsap.quickTo(heroPortrait, 'y', { duration: 0.55, ease: 'power2.out' }) : null;
+					const bgX = heroFrameBg ? gsap.quickTo(heroFrameBg, 'x', { duration: 0.65, ease: 'power2.out' }) : null;
+					const bgY = heroFrameBg ? gsap.quickTo(heroFrameBg, 'y', { duration: 0.65, ease: 'power2.out' }) : null;
+
+					heroSection.addEventListener('pointermove', (e) => {
+						const rect = heroSection.getBoundingClientRect();
+						const nx = (e.clientX - rect.left) / rect.width - 0.5;
+						const ny = (e.clientY - rect.top) / rect.height - 0.5;
+
+						assetMovers.forEach((m) => {
+							m.x(nx * 24 * m.depth);
+							m.y(ny * 20 * m.depth);
+						});
+						portraitX?.(nx * 8);
+						portraitY?.(ny * 8);
+						bgX?.(nx * -10);
+						bgY?.(ny * -10);
+					});
+
+					heroSection.addEventListener('pointerleave', () => {
+						assetMovers.forEach((m) => {
+							m.x(0);
+							m.y(0);
+						});
+						portraitX?.(0);
+						portraitY?.(0);
+						bgX?.(0);
+						bgY?.(0);
+					});
+				}
+
+				// 3. Section headings & text blocks reveal on scroll
+				gsap.utils.toArray<HTMLElement>('[data-gsap-up]').forEach((el) => {
+					gsap.from(el, {
+						y: 28,
+						opacity: 0,
+						duration: 0.65,
+						ease: 'power2.out',
+						clearProps: 'transform,opacity',
+						scrollTrigger: {
+							trigger: el,
+							start: 'top 85%',
+							once: true,
+						},
+					});
+				});
+
+				// 4. Staggered groups (services, portfolio cards, contact links)
+				gsap.utils.toArray<HTMLElement>('[data-gsap-stagger]').forEach((group) => {
+					const items = group.querySelectorAll<HTMLElement>('[data-gsap-item]');
+					if (items.length === 0) return;
+					gsap.from(items, {
+						y: 26,
+						scale: 0.97,
+						opacity: 0,
+						duration: 0.6,
+						stagger: 0.09,
+						ease: 'power2.out',
+						clearProps: 'transform,opacity',
+						scrollTrigger: {
+							trigger: group,
+							start: 'top 84%',
+							once: true,
+						},
+					});
+				});
+
+				// 5. Skill badges wave reveal from center
+				gsap.utils.toArray<HTMLElement>('[data-gsap-wave]').forEach((group) => {
+					const items = group.querySelectorAll<HTMLElement>('[data-gsap-wave-item]');
+					if (items.length === 0) return;
+					gsap.from(items, {
+						y: 16,
+						scale: 0.9,
+						opacity: 0,
+						duration: 0.45,
+						stagger: { amount: 0.35, from: 'center' },
+						ease: 'back.out(1.4)',
+						clearProps: 'transform,opacity',
+						scrollTrigger: {
+							trigger: group,
+							start: 'top 86%',
+							once: true,
+						},
+					});
+				});
+
+				// 6. Project sprites subtle scroll-scrubbed depth
+				gsap.utils.toArray<HTMLElement>('[data-project-sprite]').forEach((sprite, idx) => {
+					gsap.fromTo(
+						sprite,
+						{ y: idx % 2 === 0 ? 10 : -10 },
+						{
+							y: idx % 2 === 0 ? -12 : 12,
+							ease: 'none',
+							scrollTrigger: {
+								trigger: sprite.closest('.project-card') || sprite,
+								start: 'top bottom',
+								end: 'bottom top',
+								scrub: 0.8,
+							},
+						}
+					);
+				});
+
+				// 7. About fact pills: subtle scroll parallax depth
+				gsap.utils.toArray<HTMLElement>('[data-parallax]').forEach((el) => {
+					const speed = Number(el.dataset.parallax || '-16');
+					gsap.to(el, {
+						y: speed,
+						ease: 'none',
+						scrollTrigger: {
+							trigger: '#tentang',
+							start: 'top bottom',
+							end: 'bottom top',
+							scrub: 0.8,
+						},
+					});
+				});
+
+				// 8. Contact slime hops in once when contact section enters view
+				const slime = document.querySelector<HTMLElement>('[data-gsap-slime]');
+				if (slime) {
+					gsap.from(slime, {
+						y: 22,
+						scaleY: 0.8,
+						opacity: 0,
+						duration: 0.6,
+						ease: 'back.out(1.8)',
+						clearProps: 'transform,opacity',
+						scrollTrigger: {
+							trigger: slime,
+							start: 'top 90%',
+							once: true,
+						},
+					});
+				}
+			});
+		</script>
 	</body>
 </html>
 
-<style>
-	html,
-	body {
-		margin: 0;
-		width: 100%;
-		height: 100%;
-	}
+<style is:global>
+	@import '../styles/global.css';
 </style>

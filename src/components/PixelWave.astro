@@ -1,0 +1,22 @@
+---
+interface Props {
+	class?: string;
+	fill?: string;
+	flip?: boolean;
+}
+
+const { class: className = '', fill = 'var(--paper)', flip = false } = Astro.props;
+---
+
+<svg
+	class:list={['block h-6 w-full sm:h-10', flip && 'rotate-180', className]}
+	viewBox="0 0 1200 80"
+	preserveAspectRatio="none"
+	aria-hidden="true"
+	focusable="false"
+>
+	<path
+		fill={fill}
+		d="M0 80V72h80v-16h80v-16h80v-16h80v-8h80v-8h320v8h80v8h80v16h80v16h80v16h80v8z"
+	/>
+</svg>
