@@ -38,11 +38,62 @@ export const education = {
 	grade: 'Kelas XI',
 	major: 'Pengembangan Perangkat Lunak dan Gim (PPLG)',
 	note: 'Selama di sekolah saya mempelajari dasar pemrograman, pengembangan perangkat lunak, pembuatan website, dan gim. Saat ini saya memperdalam bidang pengembangan gim 2D.',
+	timeline: [
+		{
+			title: 'SMK · Kelas XI PPLG',
+			subtitle: 'Pengembangan Perangkat Lunak dan Gim',
+			detail: 'Memperdalam pengembangan gim 2D, game design, C#, Unity, dan pembuatan aset pixel art.',
+			current: true,
+		},
+		{
+			title: 'Project & Eksplorasi Mandiri',
+			subtitle: 'Gim 2D, Pixel Art & Web',
+			detail: 'Membangun prototipe Kitchen Gatherer, website LunaCycle, serta konsep Game Café Kucing.',
+		},
+	],
 };
 
+export const motivation =
+	'Terus meningkatkan kemampuan dalam pengembangan gim 2D dan menghasilkan karya yang bisa dimainkan—menggabungkan pemrograman, kreativitas visual, dan gameplay yang menarik.';
+
 export const experience = [
-	'Mengerjakan berbagai project sekolah secara individu maupun kelompok terkait pemrograman, pengembangan gim, desain, dan project digital.',
-	'Terlibat dalam project bisnis sekolah, pembuatan presentasi, desain poster, serta project multimedia lainnya.',
+	{
+		title: 'Project Sekolah & Tim',
+		detail: 'Mengerjakan berbagai project sekolah secara individu maupun kelompok terkait pemrograman, pengembangan gim, desain, dan project digital.',
+	},
+	{
+		title: 'Multimedia & Desain',
+		detail: 'Terlibat dalam project bisnis sekolah, pembuatan presentasi, desain poster, serta project multimedia lainnya.',
+	},
+];
+
+export const skillTiles: {
+	label: string;
+	icon: 'gamepad' | 'code' | 'palette' | 'layers' | 'terminal' | 'sparkles';
+	svg?: string;
+	svgClass?: string;
+}[] = [
+	{ label: 'Unity', icon: 'gamepad', svg: '/assets/icons/unity.svg', svgClass: 'invert dark:invert-0' },
+	{ label: 'C#', icon: 'terminal', svg: '/assets/icons/csharp.svg' },
+	{ label: 'Gim 2D', icon: 'sparkles' },
+	{ label: 'Pixel Art', icon: 'palette' },
+	{ label: 'Game Design', icon: 'layers' },
+	{ label: 'HTML5', icon: 'code', svg: '/assets/icons/html5.svg' },
+	{ label: 'CSS3', icon: 'code', svg: '/assets/icons/css3.svg' },
+	{ label: 'JavaScript', icon: 'code', svg: '/assets/icons/javascript.svg' },
+	{ label: 'Aset Gim', icon: 'palette' },
+];
+
+export const interestTiles: {
+	label: string;
+	icon: 'gamepad' | 'palette' | 'code' | 'pen' | 'sparkles' | 'layers';
+}[] = [
+	{ label: 'Gim 2D', icon: 'gamepad' },
+	{ label: 'Gameplay', icon: 'sparkles' },
+	{ label: 'Pixel Art', icon: 'palette' },
+	{ label: 'Coding', icon: 'code' },
+	{ label: 'Desain Visual', icon: 'layers' },
+	{ label: 'Menggambar', icon: 'pen' },
 ];
 
 export const interests = [
@@ -165,6 +216,8 @@ export const contacts: {
 	handle: string;
 	href: string;
 	icon: 'mail' | 'github' | 'itch' | 'instagram' | 'linkedin';
+	svg?: string;
+	svgClass?: string;
 	external: boolean;
 }[] = [
 	{
@@ -179,6 +232,8 @@ export const contacts: {
 		handle: 'safara258755-gif',
 		href: 'https://github.com/safara258755-gif',
 		icon: 'github',
+		svg: '/assets/icons/github.svg',
+		svgClass: 'dark:invert',
 		external: true,
 	},
 	{
@@ -186,6 +241,7 @@ export const contacts: {
 		handle: 'kharinnyaw.itch.io',
 		href: 'https://kharinnyaw.itch.io/',
 		icon: 'itch',
+		svg: '/assets/icons/itchio.svg',
 		external: true,
 	},
 	{
@@ -193,6 +249,7 @@ export const contacts: {
 		handle: '@kharindns',
 		href: 'https://www.instagram.com/kharindns',
 		icon: 'instagram',
+		svg: '/assets/icons/instagram.svg',
 		external: true,
 	},
 	{
@@ -200,6 +257,7 @@ export const contacts: {
 		handle: 'Kharindina Safara',
 		href: 'https://www.linkedin.com/in/kharin-nyaw-56475444b/',
 		icon: 'linkedin',
+		svg: '/assets/icons/linkedin.svg',
 		external: true,
 	},
 ];

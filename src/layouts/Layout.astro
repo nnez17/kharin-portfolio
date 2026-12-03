@@ -175,20 +175,86 @@ const { title = site.title, description = site.description } = Astro.props;
 			// Motion choreography (skipped automatically when prefers-reduced-motion: reduce)
 			const mm = gsap.matchMedia();
 			mm.add('(prefers-reduced-motion: no-preference)', () => {
-				// 1. Hero entrance
-				const heroItems = gsap.utils.toArray<HTMLElement>('[data-hero-item]');
-				if (heroItems.length > 0) {
-					gsap.from(heroItems, {
-						y: 26,
+				// 0. Intro splash motion when entering the web
+				const introSplash = document.getElementById('intro-splash');
+				const introDelay = introSplash ? 0.95 : 0;
+				if (introSplash) {
+					const introSprites = introSplash.querySelectorAll<HTMLElement>('[data-intro-sprite]');
+					const introTitle = introSplash.querySelector<HTMLElement>('[data-intro-title]');
+					const introSub = introSplash.querySelector<HTMLElement>('[data-intro-sub]');
+					const introBar = introSplash.querySelector<HTMLElement>('[data-intro-bar]');
+
+					const introTl = gsap.timeline({
+						onComplete: () => {
+							introSplash.remove();
+						},
+					});
+
+					introTl
+						.from(introSprites, {
+							y: 18,
+							scale: 0.4,
+							opacity: 0,
+							duration: 0.38,
+							stagger: 0.08,
+							ease: 'back.out(2.2)',
+						})
+						.from(
+							[introTitle, introSub],
+							{
+								y: 12,
+								opacity: 0,
+								duration: 0.3,
+								stagger: 0.06,
+								ease: 'power2.out',
+							},
+							'-=0.2'
+						)
+						.to(
+							introBar,
+							{
+								scaleX: 1,
+								duration: 0.52,
+								ease: 'steps(8)',
+							},
+							'-=0.15'
+						)
+						.to(introSplash, {
+							yPercent: -100,
+							duration: 0.48,
+							ease: 'power3.inOut',
+							delay: 0.08,
+						});
+				}
+
+				// 1. Hero board & items entrance
+				const heroBoard = document.querySelector<HTMLElement>('[data-hero-portrait]');
+				if (heroBoard) {
+					gsap.from(heroBoard, {
+						y: 22,
+						scale: 0.97,
 						opacity: 0,
-						duration: 0.7,
-						stagger: 0.08,
+						duration: 0.6,
+						delay: introDelay,
 						ease: 'power3.out',
 						clearProps: 'transform,opacity',
 					});
 				}
 
-				// 2. Hero 3 pixel assets around Kharin's portrait: pop-in + scroll parallax + pointer depth
+				const heroItems = gsap.utils.toArray<HTMLElement>('[data-hero-item]');
+				if (heroItems.length > 0) {
+					gsap.from(heroItems, {
+						y: 22,
+						opacity: 0,
+						duration: 0.65,
+						stagger: 0.08,
+						delay: introDelay + 0.12,
+						ease: 'power3.out',
+						clearProps: 'transform,opacity',
+					});
+				}
+
+				// 2. Hero pixel stickers: pop-in + gentle float + scroll parallax + pointer depth
 				const heroAssets = gsap.utils.toArray<HTMLElement>('[data-hero-asset]');
 				if (heroAssets.length > 0) {
 					gsap.from(heroAssets, {
@@ -197,12 +263,21 @@ const { title = site.title, description = site.description } = Astro.props;
 						y: 18,
 						duration: 0.65,
 						stagger: 0.12,
-						delay: 0.25,
-						ease: 'back.out(1.8)',
+						delay: introDelay + 0.25,
+						ease: 'back.out(2)',
 						clearProps: 'transform,opacity',
 					});
 
-					heroAssets.forEach((asset) => {
+					heroAssets.forEach((asset, idx) => {
+						gsap.to(asset, {
+							y: idx % 2 === 0 ? -5 : 5,
+							duration: 2.1 + idx * 0.3,
+							repeat: -1,
+							yoyo: true,
+							ease: 'sine.inOut',
+							delay: 0.9 + idx * 0.25,
+						});
+
 						const scrollY = Number(asset.dataset.scrollY || '-24');
 						const scrollX = Number(asset.dataset.scrollX || '0');
 						gsap.to(asset, {
@@ -350,7 +425,41 @@ const { title = site.title, description = site.description } = Astro.props;
 					});
 				});
 
-				// 8. Contact slime hops in once when contact section enters view
+				// 8. Hello sticker & timeline dots pop-in
+				const helloSticker = document.querySelector<HTMLElement>('[data-hero-sticker]');
+				if (helloSticker) {
+					gsap.from(helloSticker, {
+						scale: 0.4,
+						rotation: -12,
+						opacity: 0,
+						duration: 0.55,
+						ease: 'back.out(2.2)',
+						clearProps: 'transform,opacity',
+						scrollTrigger: {
+							trigger: helloSticker,
+							start: 'top 88%',
+							once: true,
+						},
+					});
+				}
+
+				const timelineDots = gsap.utils.toArray<HTMLElement>('[data-timeline-dot]');
+				if (timelineDots.length > 0) {
+					gsap.from(timelineDots, {
+						scale: 0,
+						duration: 0.4,
+						stagger: 0.16,
+						ease: 'back.out(2.4)',
+						clearProps: 'transform',
+						scrollTrigger: {
+							trigger: timelineDots[0],
+							start: 'top 88%',
+							once: true,
+						},
+					});
+				}
+
+				// 9. Contact slime hops in on scroll + interactive squash-bounce on click
 				const slime = document.querySelector<HTMLElement>('[data-gsap-slime]');
 				if (slime) {
 					gsap.from(slime, {
@@ -365,6 +474,15 @@ const { title = site.title, description = site.description } = Astro.props;
 							start: 'top 90%',
 							once: true,
 						},
+					});
+
+					slime.addEventListener('click', () => {
+						gsap
+							.timeline()
+							.to(slime, { scaleX: 1.18, scaleY: 0.82, duration: 0.08, ease: 'power1.out' })
+							.to(slime, { y: -16, scaleX: 0.92, scaleY: 1.08, duration: 0.18, ease: 'power2.out' })
+							.to(slime, { y: 0, scaleX: 1.1, scaleY: 0.9, duration: 0.14, ease: 'power2.in' })
+							.to(slime, { scaleX: 1, scaleY: 1, duration: 0.14, ease: 'back.out(2)' });
 					});
 				}
 			});
